@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 
 
+NO_ANSWER_MESSAGE = "Our analysts will get back to you with the answer to your query."
+
 OUT_OF_SCOPE_MESSAGE = (
     "Sorry, I’m only able to answer questions about the available data and its analysis. "
     "I can’t generate general content, programming code, or project source files."

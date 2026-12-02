@@ -64,13 +64,13 @@ export default function SplashScreen({ ready, onDone }: { ready: boolean; onDone
         <svg className="splash-art" viewBox="0 0 220 220" aria-hidden="true">
           <defs>
             <linearGradient id="splash-edge" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#5eead4" />
-              <stop offset="50%" stopColor="#a3e635" />
-              <stop offset="100%" stopColor="#c4b5fd" />
+              <stop offset="0%" stopColor="#f8dc87" />
+              <stop offset="50%" stopColor="#f5c542" />
+              <stop offset="100%" stopColor="#d9a52a" />
             </linearGradient>
             <radialGradient id="splash-hub">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#5eead4" />
+              <stop offset="100%" stopColor="#f8dc87" />
             </radialGradient>
           </defs>
           <circle className="splash-orbit" cx="110" cy="110" r="94" />

@@ -30,7 +30,7 @@ from typing import Callable
 
 import config
 import llm
-from output_format import OUT_OF_SCOPE_MESSAGE, is_explicitly_out_of_scope
+from output_format import NO_ANSWER_MESSAGE, OUT_OF_SCOPE_MESSAGE, is_explicitly_out_of_scope
 from journey_agent import answer as grounding
 from journey_agent.context import split_style
 from journey_agent.thinking import (DEFAULT_THINK_SECONDS, Budget, ThinkingStep, ThinkingTimeout,
@@ -790,19 +790,9 @@ class AnalystAgent:
                     result.answer = OUT_OF_SCOPE_MESSAGE
                     result.verified = False
                     result.suggested_questions = result.suggested_questions or self._available_questions()
-                elif result.route == "unsupported":
-                    result.answer = ("Not available from the current data. "
-                                     + (f"{result.reason.rstrip('.')}." if result.reason else
-                                        "The dataset does not contain the fields needed for that analysis.")
-                                     + "\n\nTry one of the available questions below.")
+                elif result.route in ("unsupported", "data_gap"):
+                    result.answer = NO_ANSWER_MESSAGE
                     result.route = "data_gap"
-                    result.verified = False
-                    result.suggested_questions = result.suggested_questions or self._available_questions()
-                elif result.route == "data_gap":
-                    first, last = self.cat.date_range
-                    coverage = f" The available data covers {first} to {last}." if first and last else ""
-                    result.answer = ("Not available from the current data." + coverage
-                                     + "\n\nTry one of the available questions below.")
                     result.verified = False
                     result.suggested_questions = result.suggested_questions or self._available_questions()
                 if style == "simple" and result.route in ("metric", "sql", "deep"):

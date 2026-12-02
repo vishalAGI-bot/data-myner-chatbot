@@ -35,7 +35,7 @@ function valid(value: unknown): ThemeChoice {
 
 /** The saved choice for one page (`theme:work` or `theme:ask`), the device's own setting, and what is shown. */
 export function useThemeChoice(key: string): { choice: ThemeChoice; setChoice: (c: ThemeChoice) => void; theme: Theme } {
-  const [choice, setChoice] = useState<ThemeChoice>(() => valid(load(key, "system")));
+  const [choice, setChoice] = useState<ThemeChoice>(() => valid(load(key, "dark")));
   const [device, setDevice] = useState<Theme>(deviceTheme);
   const theme = choice === "system" ? device : choice;
 
