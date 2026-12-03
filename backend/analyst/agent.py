@@ -78,6 +78,8 @@ class AnalystAnswer:
     clarifications: list[dict] = field(default_factory=list)
     follow_ups: list[str] = field(default_factory=list)   # optional next questions, specific to this answer
     request: dict = field(default_factory=dict)           # goal, parts, constraints, expected output
+    # Questions the data could not answer, left for an analyst: {"question", "reason"}. Logged by the API.
+    unanswered: list[dict] = field(default_factory=list)
 
 
 class _ReviewRejected(RuntimeError):
@@ -791,6 +793,8 @@ class AnalystAgent:
                     result.verified = False
                     result.suggested_questions = result.suggested_questions or self._available_questions()
                 elif result.route in ("unsupported", "data_gap"):
+                    if not result.unanswered:
+                        result.unanswered = [{"question": question, "reason": result.reason or ""}]
                     result.answer = NO_ANSWER_MESSAGE
                     result.route = "data_gap"
                     result.verified = False
@@ -1847,6 +1851,12 @@ class AnalystAgent:
                 entries += [{**x, "question": f"{p.number}. Brief · {x['question']}"} for x in a.parts]
         ran = [o for o in outcomes.values() if o.status not in ("clarify", "unsupported", "out_of_scope")]
         self._emit("write", f"Answer assembled: {len(answered)} of {len(u.parts)} questions answered")
+        unanswered = [{"question": p.question, "reason": outcomes[p.number].note}
+                      for p in u.parts if outcomes[p.number].status == "unsupported"]
+        if unanswered and len(unanswered) == len(u.parts) and not u.more_questions:
+            # Nothing in the message is in the data: one plain message, the questions are logged for an analyst.
+            return AnalystAnswer(NO_ANSWER_MESSAGE, route="data_gap", source="llm", resolved=u.question,
+                                 verified=False, depth="deep", parts=entries, unanswered=unanswered)
         return AnalystAnswer(
             "\n\n".join(blocks), route="deep", source="llm", resolved=u.question,
             metric=first.metric if first else None,
@@ -1856,7 +1866,8 @@ class AnalystAgent:
             verified=bool(answered) and all(o.status == "answered" for o in ran),
             clarifications=u.clarifications + [c for o in outcomes.values() if o.answer is not None
                                                for c in (o.answer.clarifications or []) if c not in u.clarifications],
-            state=first.state if len(answered) == 1 else {}, parts=entries)
+            state=first.state if len(answered) == 1 else {}, parts=entries,
+            unanswered=unanswered)
 
     def _local_parts(self, rule_parts: list[tuple[str, Route | None]], history: list[dict]) -> AnalystAnswer:
         """Multi-part question without OpenAI: answer each rule-split part as its own Fast question."""

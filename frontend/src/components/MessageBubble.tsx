@@ -238,6 +238,7 @@ function TableField({ table, compact = false, inline = false }:
 }
 
 function answerStatus(a: NonNullable<Message["analyst"]>): { label: string; tone: string } {
+  if (a.unanswered?.length) return { label: "Pending analyst review", tone: "warn" };
   if (a.route === "proxy") return { label: "Directional proxy", tone: "warn" };
   if (a.route === "data_gap") return { label: "Source data incomplete", tone: "warn" };
   if (a.route === "clarify") return { label: "Needs clarification", tone: "warn" };

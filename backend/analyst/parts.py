@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from output_format import NO_ANSWER_MESSAGE
+
 from .understanding import MAX_PARTS, Part
 
 # How each outcome reads, in the overview line and on the part's card.
@@ -78,7 +80,7 @@ def body(part: Part, outcome: Outcome) -> str:
         "no_rows": answer or "The query ran, but no rows matched.",
         "failed": f"Not answered: {answer.strip() or outcome.note or 'no result'}",
         "clarify": "Needs your input - see “Clarification needed” below.",
-        "unsupported": f"Not in the data: {outcome.note or 'the fields this needs are not recorded'}.",
+        "unsupported": NO_ANSWER_MESSAGE,
         "out_of_scope": "Outside data analysis: I only answer questions about this shopping data.",
         "blocked": f"Not answered: {outcome.note}",
         "not_finished": "Not finished: the thinking-time limit was reached first. Allow more time, or ask it "

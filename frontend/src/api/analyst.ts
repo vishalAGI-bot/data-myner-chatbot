@@ -73,6 +73,8 @@ export interface AnalystResponse {
   follow_ups?: string[];
   /** How the request was broken down: main goal, individual questions, constraints, expected output. */
   request?: { goal?: string; parts?: string[]; constraints?: string[]; expected_output?: string };
+  /** Questions the data could not answer; logged on the server for an analyst to follow up. */
+  unanswered?: { question: string; reason: string }[];
   request_id: string;
 }
 

@@ -74,7 +74,8 @@ def test_a_long_message_with_many_small_questions_answers_or_explains_every_one(
     assert "Visits are counted from app sessions." in answer, "each answered question opens with a direct answer"
     assert "2026-09-07: visits 2,826" in answer                                    # question 2, custom query
     assert f"_Read as: {RESOLVED}_" in answer                                      # question 6 used question 1
-    assert "Not in the data: City tier is not recorded" in answer
+    assert "Our Analyst will get back to you with answers to your queries." in answer
+    assert [u["question"] for u in result.unanswered] == [LONG_MESSAGE_READING["parts"][3]["question"]]
     assert "Outside data analysis" in answer
     assert "Not answered: it needs the result of question 4" in answer
     assert "**2 more questions in your message were not read**" in answer

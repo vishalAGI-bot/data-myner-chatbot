@@ -44,6 +44,7 @@ import llm
 from journey_agent.thinking import DEFAULT_THINK_SECONDS, MAX_THINK_SECONDS
 
 from . import settings_store as store
+from . import unanswered
 from .agent import AnalystAgent, AnalystAnswer
 from .catalog import Catalog
 from .settings import Settings
@@ -102,6 +103,7 @@ class ChatResponse(BaseModel):
     clarifications: list[dict] = Field(default_factory=list)   # must be answered: question, why, options
     follow_ups: list[str] = Field(default_factory=list)       # optional next questions
     request: dict = Field(default_factory=dict)               # goal, parts, constraints, expected output
+    unanswered: list[dict] = Field(default_factory=list)       # questions left for an analyst
     request_id: str = ""
 
 
@@ -517,6 +519,7 @@ def chat(req: ChatRequest):
         raise HTTPException(status_code=500, detail=f"Internal error (request {request_id}).") from exc
     finally:
         _unregister(request_id)
+    unanswered.record(result.unanswered, req.message, request_id)
     return _response(result, request_id)
 
 
@@ -535,6 +538,7 @@ async def chat_stream(req: ChatRequest, http: Request):
         try:
             result = agent.ask(req.message, [t.model_dump() for t in req.history], req.state, req.depth,
                                req.max_seconds, on_event=push, cancel=cancel)
+            unanswered.record(result.unanswered, req.message, request_id)
             push({"type": "final", **_response(result, request_id).model_dump()})
         except SourceError as exc:
             push({"type": "error", "detail": str(exc)})
@@ -564,6 +568,24 @@ async def chat_stream(req: ChatRequest, http: Request):
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+class ResolveBody(BaseModel):
+    resolution: str = Field(default="", max_length=2000)
+
+
+@app.get("/api/unanswered")
+def list_unanswered(status: Literal["open", "resolved", "all"] = "open", limit: int = 200,
+                    admin: str = Depends(require_admin)):
+    """Questions the data could not answer, newest first, for an analyst to follow up."""
+    return {"items": unanswered.list_rows(status, max(1, min(limit, 1000)))}
+
+
+@app.post("/api/unanswered/{row_id}/resolve")
+def resolve_unanswered(row_id: int, body: ResolveBody, admin: str = Depends(require_admin)):
+    if not unanswered.resolve(row_id, body.resolution.strip()):
+        raise HTTPException(status_code=404, detail="No open question with that id.")
+    return {"ok": True}
 
 
 @app.post("/api/chat/{request_id}/stop")

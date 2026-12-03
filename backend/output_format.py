@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 
-NO_ANSWER_MESSAGE = "Our analysts will get back to you with the answer to your query."
+NO_ANSWER_MESSAGE = "Our Analyst will get back to you with answers to your queries."
 
 OUT_OF_SCOPE_MESSAGE = (
     "Sorry, I’m only able to answer questions about the available data and its analysis. "
