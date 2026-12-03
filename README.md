@@ -131,11 +131,22 @@ section 5) already serves it.
   (IndexedDB), so stopping or restarting the servers never removes it and it can be read while they are down;
   only **Delete** / **Delete all history** in the panel removes it. `/` and `/ask` keep separate lists, and each
   `/ask` reader sees only their own (`src/history.ts`).
-* **Theme** (both pages, the sun/moon button in the header): **Light**, **Dark**, or **System**, which follows
-  the device's setting and changes with it (the default). The choice is saved in the browser, `/` and `/ask` keep
-  their own, and it is applied before the page first draws, so a dark page never flashes white. Charts switch to
-  colours stepped for the dark card, and a downloaded chart matches the screen. Every colour is a token in
-  `src/styles.css`, so another theme is one more token block (`src/theme.ts`).
+* **Theme** (both pages, the sun/moon button in the header): **Light**, **Dark**, or **System**. **Dark** is the
+  default, matching the DataMyner dashboard: navy surfaces with a gold accent (`#f5c542`). The choice is saved in
+  the browser, `/` and `/ask` keep their own, and it is applied before the page first draws, so a dark page never
+  flashes white. Charts switch to colours stepped for the dark card, and a downloaded chart matches the screen.
+  Every colour is a token in `src/styles.css`, so another theme is one more token block (`src/theme.ts`).
+* **Questions the data cannot answer**: when a question needs fields or data that are not in the reference
+  data, the chatbot replies "Our Analyst will get back to you with answers to your queries." (`NO_ANSWER_MESSAGE`
+  in `backend/output_format.py`) and the answer carries a **Pending analyst review** badge. In a message with
+  several questions, each such question shows the message under its own number and the rest are answered as
+  usual; if none can be answered, the message is the whole reply. Errors, timeouts, out-of-scope requests and
+  queries that run but return no rows keep their own messages and are not logged.
+  Each unanswered question is saved as an `open` row in `backend/data/unanswered_queries.db` (SQLite, git-ignored;
+  override the path with `ANALYST_UNANSWERED_DB`) with the time, request id, what the user typed, the question
+  and the reason. Analysts follow up through two admin-only endpoints (same access rule as Settings):
+  `GET /api/unanswered?status=open|resolved|all` and `POST /api/unanswered/{id}/resolve` (optional
+  `{"resolution": "..."}` note).
 * Works on phones (the sidebar becomes a slide-out menu).
 
 ## 5. Production build
